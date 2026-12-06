@@ -39,6 +39,34 @@
     // Replace  << ======= >>  with Previous / Title page / Next links.
     upgradeBottomNav: true,
 
+    // The top bar copies the main site's header. Menu items, in order:
+    siteMenu: [
+      { text: "Home",          href: "https://thomistica.net/" },
+      { text: "Contributions", href: "https://thomistica.net/contributions" },
+      { text: "News",          href: "https://thomistica.net/news" },
+      { text: "Resources",     href: "https://thomistica.net/resources" },
+      { text: "Contact",       href: "https://thomistica.net/contact-us", right: true }
+    ],
+
+    // Look of the top bar, measured from thomistica.net.
+    // Fonts are loaded from Google Fonts; set fontsUrl to "" to skip that.
+    fontsUrl: "https://fonts.googleapis.com/css2?family=Marcellus&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap",
+    look: {
+      barColor:   "#495A58",
+      barText:    "#ffffff",
+      barHeight:  "100px",
+      sidePad:    "40px",
+      wordmarkFont: "'Marcellus', Georgia, 'Times New Roman', serif",
+      wordmarkSize: "30px",
+      wordmarkSpacing: "-0.02em",
+      wordmarkTransform: "uppercase",
+      menuFont:   "'PT Serif', Georgia, 'Times New Roman', serif",
+      menuSize:   "16px",
+      menuGap:    "20px",
+      textColor:  "#303636",     // the main site's body text color
+      pageColor:  "#faf8f3"      // background of the reading page
+    },
+
     libraryName: "Leonine Revival Books",
     libraryUrl: "https://books.thomistica.net/",
     siteUrl: "https://thomistica.net"
@@ -196,24 +224,7 @@
     },
 
     "Coppens-Catholic/sscr.htm": {
-	zero: "Introduction",
-	divisions: [
-	  { from: 1, label: "Part I.I", first: 1 },
-	  { from: 8, label: "Part I.II", first: 1 },
-	  { from: 17, label: "Part II.I", first: 0 },
-	  { from: 23, label: "Part II.II", first: 1 },
-	  { from: 26, label: "Part II.III", first: 1 },
-	  { from: 28, label: "Part II.IV", first: 1 },
-	  { from: 31, label: "Part II.V", first: 1 },
-	  { from: 37, label: "Part II.VI", only: true },
-	  { from: 38, label: "Part III.I", only: true },
-	  { from: 39, label: "Part III.II", first: 1 },
-	  { from: 46, label: "Part III.III", first: 1 },
-	  { from: 52, label: "Part III.IV", first: 1 },
-	  { from: 54, label: "Appendix", only: true },
-	  { from: 55, label: "Index", only: true }
-	],
-	numerals: "roman"
+	zero: "Introduction"
     },
 
     // Barnes: three works under one overall title page (westmin.htm).
@@ -226,9 +237,9 @@
     "Barnes/westmin.htm": { title: "Westminster Lectures" },
     "Barnes/barnes.htm": { title: "The Witness of the Gospels", unit: false, zero: false,
                            parent: { title: "Westminster Lectures", href: "westmin.htm" } },
-    "Barnes/gerard.htm": { title: "Modern Freethought", unit: false, zero: false,
+    "Barnes/gerard.htm": { title: "FILL IN", unit: false, zero: false,
                            parent: { title: "Westminster Lectures", href: "westmin.htm" } },
-    "Barnes/saf.htm":    { title: "Science and Faith", unit: false, zero: false,
+    "Barnes/saf.htm":    { title: "FILL IN", unit: false, zero: false,
                            parent: { title: "Westminster Lectures", href: "westmin.htm" } },
 
     // Title pages whose <title> ends in a number: listing the page's own
@@ -529,13 +540,13 @@
         } else nums.forEach(function (n, i) {
           var last = (i === nums.length - 1);
           crumbs.push({
-            text: (cfg.units[i] || "Section") + " " + fmt(n, i),
+            text: (cfg.units[i] || "Section") + "\u00a0" + fmt(n, i),
             href: last ? null : levelHref(nums.slice(0, i + 1).join("."))
           });
         });
       } else if (nums.length > 1) {
         // Multi-level number but no settings for this work
-        crumbs.push({ text: "Section " + nums.join("."), href: null });
+        crumbs.push({ text: "Section\u00a0" + nums.join("."), href: null });
       } else {
         var num = nums[0];
         var div = null;
@@ -629,7 +640,7 @@
    *  and it is replaced by one pager. Any link other than << and >> in the
    *  group is kept as a middle button.
    */
-  var SYMBOL_ONLY = /^[\s<>=|·•–—-]*$/;
+  var SYMBOL_ONLY = /^[\s<>=|\u00b7\u2022\u2013\u2014-]*$/;
 
   function isNavGroup(node) {
     if (node.querySelectorAll("a[href]").length > 3) return false;
@@ -675,7 +686,7 @@
 
       var pager = el("nav", { className: "thn-pager" });
       pager.appendChild(prev
-        ? el("a", { className: "thn-prev", href: prev }, ["‹ Previous"])
+        ? el("a", { className: "thn-prev", href: prev }, ["\u2039\u00a0Previous"])
         : el("span", { className: "thn-spacer" }));
 
       // Middle button(s): the group's own links if it has any, otherwise
@@ -704,7 +715,7 @@
       });
 
       pager.appendChild(next
-        ? el("a", { className: "thn-next", href: next }, ["Next ›"])
+        ? el("a", { className: "thn-next", href: next }, ["Next\u00a0\u203a"])
         : el("span", { className: "thn-spacer" }));
 
       box.parentNode.replaceChild(pager, box);
@@ -714,50 +725,90 @@
   /* ---------- CSS ---------- */
 
   var TEAL = "#495A58";
-  var SERIF = "Georgia, 'Times New Roman', serif";
+  var SERIF = "'PT Serif', Georgia, 'Times New Roman', serif";
+
+  var L = SETTINGS.look;
 
   var CSS = [
-    "#thn-header *, #thn-footer *, .thn-pager * { box-sizing: border-box; }",
+    "#thn-site *, #thn-crumbs *, #thn-footer *, .thn-pager *, #thn-page { box-sizing: border-box; }",
+    "html { scroll-padding-top: 56px; }",
 
-    /* push page content below the fixed header, with breathing room */
-    "body { margin-top: 80px !important; }",
-
-    /* ---- header ---- */
-    "#thn-header {",
-    "  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;",
-    "  height: 56px;",
-    "  background: " + TEAL + ";",
-    "  font-family: " + SERIF + ";",
+    /* page: full-width bars around a centred text column */
+    "body {",
+    "  margin: 0 !important; padding: 0 !important; max-width: none !important;",
+    "  font-family: " + SERIF + "; line-height: 1.7; color: " + L.textColor + ";",
+    "  background: " + L.pageColor + ";",
     "}",
-    /* inner row lines up with the text column below */
-    "#thn-inner {",
-    "  height: 100%; max-width: 828px; margin: 0 auto; padding: 0 24px;",
-    "  display: flex; align-items: center;",
+    "#thn-page { max-width: 828px; margin: 0 auto; padding: 28px 24px 48px; }",
+
+    /* ---- row 1: site bar (scrolls away), same layout as thomistica.net ---- */
+    "#thn-site { background: " + L.barColor + "; color: " + L.barText + ";",
+    "  font-family: " + L.menuFont + "; }",
+    "#thn-site-inner {",
+    "  min-height: " + L.barHeight + "; padding: 0 " + L.sidePad + ";",
+    "  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;",
     "}",
     "#thn-wordmark {",
-    "  color: #fff; text-decoration: none;",
-    "  font-size: 21px; letter-spacing: 0.03em; white-space: nowrap;",
-    "  flex-shrink: 0;",
+    "  grid-column: 2; color: " + L.barText + "; text-decoration: none;",
+    "  font-family: " + L.wordmarkFont + "; font-weight: 400;",
+    "  font-size: " + L.wordmarkSize + "; letter-spacing: " + L.wordmarkSpacing + ";",
+    "  text-transform: " + L.wordmarkTransform + ";",
+    "  line-height: 1.2; white-space: nowrap;",
     "}",
-    "#thn-sep {",
-    "  width: 1px; height: 22px; margin: 0 16px;",
-    "  background: rgba(255,255,255,0.35); flex-shrink: 0;",
+    "#thn-menu, #thn-menu-r { display: flex; align-items: center; gap: " + L.menuGap + "; }",
+    "#thn-menu { grid-column: 1; grid-row: 1; justify-self: start; }",
+    "#thn-menu-r { grid-column: 3; grid-row: 1; justify-self: end; }",
+    "#thn-wordmark { grid-row: 1; }",
+    "#thn-site a.thn-item {",
+    "  color: " + L.barText + "; text-decoration: none; font-size: " + L.menuSize + ";",
+    "  line-height: 1.4; padding: 2px 0; border-bottom: 1px solid transparent;",
+    "}",
+    "#thn-site a.thn-item:hover { border-bottom-color: " + L.barText + "; }",
+    "#thn-site a.thn-boxed { border: 1px solid " + L.barText + "; padding: 14px 22px;",
+    "  margin-left: 12px; }",
+    "#thn-site a.thn-boxed:hover { background: rgba(255,255,255,0.12); }",
+    "#thn-menu-btn {",
+    "  display: none; grid-column: 3; grid-row: 1; justify-self: end;",
+    "  background: none; color: " + L.barText + ";",
+    "  border: 1px solid rgba(255,255,255,0.6); border-radius: 3px;",
+    "  font: inherit; font-size: 15px; padding: 5px 12px; cursor: pointer;",
+    "}",
+    "@media (max-width: 900px) {",
+    "  #thn-site-inner { display: flex; flex-wrap: wrap; justify-content: space-between;",
+    "    min-height: 64px; padding: 8px 24px; }",
+    "  #thn-wordmark { font-size: 24px; order: 1; }",
+    "  #thn-menu-btn { display: block; order: 2; }",
+    "  #thn-menu { order: 3; } #thn-menu-r { order: 4; }",
+    "  #thn-menu, #thn-menu-r { display: none; flex-direction: column; align-items: flex-start;",
+    "    gap: 0; width: 100%; }",
+    "  #thn-menu-r { padding-bottom: 10px; }",
+    "  #thn-site.thn-open #thn-menu, #thn-site.thn-open #thn-menu-r { display: flex; }",
+    "  #thn-site a.thn-item { padding: 10px 0; font-size: 17px; }",
+    "  #thn-site a.thn-boxed { border: 0; padding: 10px 0; margin-left: 0; }",
+    "}",
+
+    /* ---- row 2: breadcrumb bar (stays at the top while scrolling) ---- */
+    "#thn-crumbs {",
+    "  position: sticky; top: 0; z-index: 9999;",
+    "  background: #f0ece0; border-bottom: 1px solid #d9d4c4;",
+    "  font-family: " + SERIF + ";",
+    "}",
+    "#thn-crumbs-inner {",
+    "  max-width: 828px; margin: 0 auto; padding: 0 24px; height: 46px;",
+    "  display: flex; align-items: center;",
     "}",
     "#thn-breadcrumb {",
     "  display: flex; align-items: center; gap: 9px;",
-    "  font-size: 16px; color: rgba(255,255,255,0.75);",
+    "  font-size: 15.5px; color: #555;",
     "  min-width: 0; overflow: hidden; white-space: nowrap;",
     "}",
-    "#thn-breadcrumb a { color: #fff; text-decoration: none; }",
+    "#thn-breadcrumb a { color: " + TEAL + "; text-decoration: none; }",
     "#thn-breadcrumb a:hover { text-decoration: underline; }",
-    "#thn-breadcrumb .thn-chev { color: rgba(255,255,255,0.5); flex-shrink: 0; }",
+    "#thn-breadcrumb .thn-chev { color: #9a9a8c; flex-shrink: 0; }",
     "#thn-breadcrumb .thn-fixed { flex-shrink: 0; }",
-    "#thn-breadcrumb .thn-book {",
-    "  min-width: 0; overflow: hidden; text-overflow: ellipsis;",
-    "}",
-    "#thn-breadcrumb .thn-current { color: #fff; }",
+    "#thn-breadcrumb .thn-book { min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
+    "#thn-breadcrumb .thn-current { color: #222; font-weight: bold; }",
     "@media (max-width: 560px) {",
-    "  #thn-wordmark { font-size: 18px; }",
     "  #thn-breadcrumb { font-size: 14px; }",
     "  .thn-hide-sm { display: none !important; }",
     "}",
@@ -779,33 +830,35 @@
 
     /* ---- footer ---- */
     "#thn-footer {",
-    "  margin-top: 48px; padding: 20px 24px;",
+    "  padding: 20px 24px;",
     "  border-top: 1px solid #d9d4c4;",
     "  font-family: " + SERIF + "; font-size: 13.5px; color: #777;",
-    "  text-align: center; background: #faf8f3;",
+    "  text-align: center; background: #f0ece0;",
     "}",
     "#thn-footer a { color: " + TEAL + "; text-decoration: none; }",
     "#thn-footer a:hover { text-decoration: underline; }",
     "#thn-footer .thn-footer-sep { margin: 0 10px; color: #bbb; }",
 
-    /* ---- body typography (light touch) ---- */
-    "body {",
-    "  font-family: " + SERIF + ";",
-    "  line-height: 1.7; color: #222; background: #faf8f3;",
-    "  max-width: 780px;",
-    "  margin-left: auto !important; margin-right: auto !important;",
-    "  padding: 0 24px 48px;",
-    "}",
-
-    /* ---- print: header once on page 1; no pager or footer ---- */
+    /* ---- print: wordmark and breadcrumb once at the top, plain ---- */
     "@media print {",
-    "  #thn-header { position: static; break-after: avoid; }",
-    "  body { margin-top: 0 !important; }",
+    "  #thn-site { background: #fff; color: #000; border-bottom: 1px solid #999; }",
+    "  #thn-site-inner { min-height: 0; padding-top: 6px; padding-bottom: 6px; }",
+    "  #thn-wordmark { color: " + TEAL + "; font-size: 20px; }",
+    "  #thn-menu, #thn-menu-btn { display: none !important; }",
+    "  #thn-crumbs { position: static; background: #fff; border-bottom: 0; }",
+    "  #thn-crumbs-inner { height: auto; padding-top: 6px; padding-bottom: 6px; }",
+    "  #thn-page { padding-top: 12px; }",
     "  .thn-pager, #thn-footer { display: none; }",
     "}"
   ].join("\n");
 
   function injectStyles() {
+    if (SETTINGS.fontsUrl) {
+      var fonts = document.createElement("link");
+      fonts.rel = "stylesheet";
+      fonts.href = SETTINGS.fontsUrl;
+      document.head.appendChild(fonts);
+    }
     var style = document.createElement("style");
     style.id = "thn-styles";
     style.textContent = CSS;
@@ -816,19 +869,47 @@
 
   function chev(extraClass) {
     return el("span", { className: "thn-chev " + (extraClass || "") },
-              ["›"]);
+              ["\u203a"]);
   }
 
-  function buildHeader(ctx) {
-    var header = el("div", { id: "thn-header" });
-    var inner = el("div", { id: "thn-inner" });
+  // Row 1: the site bar, copied from the main site
+  function buildSite() {
+    var site = el("header", { id: "thn-site" });
+    var inner = el("div", { id: "thn-site-inner" });
 
+    var left = el("nav", { id: "thn-menu", "aria-label": "Thomistica" });
+    var right = el("nav", { id: "thn-menu-r", "aria-label": "Thomistica, more" });
+    (SETTINGS.siteMenu || []).forEach(function (item) {
+      var a = el("a", {
+        className: "thn-item" + (item.right ? " thn-boxed" : ""), href: item.href
+      }, [item.text]);
+      (item.right ? right : left).appendChild(a);
+    });
+
+    inner.appendChild(left);
     inner.appendChild(el("a", {
-      id: "thn-wordmark", href: SETTINGS.siteUrl, title: "Thomistica — home"
+      id: "thn-wordmark", href: SETTINGS.siteUrl, title: "Thomistica \u2014 home"
     }, ["Thomistica"]));
+    inner.appendChild(right);
 
-    inner.appendChild(el("span", { id: "thn-sep" }));
+    var btn = el("button", {
+      id: "thn-menu-btn", type: "button",
+      "aria-expanded": "false", "aria-controls": "thn-menu"
+    }, ["Menu"]);
+    btn.addEventListener("click", function () {
+      var open = site.classList.toggle("thn-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    inner.appendChild(btn);
 
+    site.appendChild(inner);
+    return site;
+  }
+
+  // Row 2: the breadcrumb bar: Library > [Parent >] Book > Chapter
+  function buildCrumbs(ctx) {
+    var bar = el("div", { id: "thn-crumbs" });
+    var inner = el("div", { id: "thn-crumbs-inner" });
     var bc = el("div", { id: "thn-breadcrumb" });
 
     bc.appendChild(el("a", {
@@ -846,9 +927,8 @@
     }
 
     // Book title: a link on inner pages, plain text on the title page
-    var hasCrumbs = ctx.crumbs.length > 0;
     var bookAttrs = { className: "thn-book" };
-    if (ctx.author) bookAttrs.title = ctx.bookTitle + " — " + ctx.author;
+    if (ctx.author) bookAttrs.title = ctx.bookTitle + " \u2014 " + ctx.author;
     var bookNode;
     if (ctx.tocHref && !ctx.onTitlePage) {
       bookAttrs.href = ctx.tocHref;
@@ -874,8 +954,8 @@
     });
 
     inner.appendChild(bc);
-    header.appendChild(inner);
-    return header;
+    bar.appendChild(inner);
+    return bar;
   }
 
   /* ---------- footer ---------- */
@@ -884,7 +964,7 @@
     var footer = el("div", { id: "thn-footer" });
     var line = el("p", {});
     line.innerHTML =
-      "Part of " +
+      "Part of\u00a0" +
       "<a href='" + SETTINGS.siteUrl + "'>Thomistica.net</a>" +
       "<span class='thn-footer-sep'>&middot;</span>" +
       "<a href='" + SETTINGS.libraryUrl + "'>" + SETTINGS.libraryName + "</a>" +
@@ -905,8 +985,15 @@
     if (SETTINGS.hideTitleLink) hideTitleLink(ctx);
     if (SETTINGS.upgradeBottomNav && !ctx.keepNav) upgradeNav(ctx);
 
+    // Put the page's own content in a centred column, so the bars above and
+    // below can run the full width of the window.
+    var page = el("div", { id: "thn-page" });
+    while (document.body.firstChild) page.appendChild(document.body.firstChild);
+    document.body.appendChild(page);
+
     injectStyles();
-    document.body.insertBefore(buildHeader(ctx), document.body.firstChild);
+    document.body.insertBefore(buildCrumbs(ctx), document.body.firstChild);
+    document.body.insertBefore(buildSite(), document.body.firstChild);
     document.body.appendChild(buildFooter());
   }
 
