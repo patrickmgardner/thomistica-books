@@ -257,9 +257,9 @@
     "Barnes/westmin.htm": { title: "Westminster Lectures" },
     "Barnes/barnes.htm": { title: "The Witness of the Gospels", unit: false, zero: false,
                            parent: { title: "Westminster Lectures", href: "westmin.htm" } },
-    "Barnes/gerard.htm": { title: "FILL IN", unit: false, zero: false,
+    "Barnes/gerard.htm": { title: "Modern Freethought", unit: false, zero: false,
                            parent: { title: "Westminster Lectures", href: "westmin.htm" } },
-    "Barnes/saf.htm":    { title: "FILL IN", unit: false, zero: false,
+    "Barnes/saf.htm":    { title: "Science and Faith", unit: false, zero: false,
                            parent: { title: "Westminster Lectures", href: "westmin.htm" } },
 
     // Title pages whose <title> ends in a number: listing the page's own
