@@ -55,7 +55,7 @@
     look: {
       barColor:   "#495A58",
       barText:    "#ffffff",
-      barHeight:  "100px",
+      barHeight:  "124px",     // the main site's bar measures 124px
       sidePad:    "40px",
       wordmarkFont: "'Marcellus', Georgia, 'Times New Roman', serif",
       wordmarkSize: "38px",
@@ -750,6 +750,9 @@
        window itself (not between the menus), so the menus can never push it. */
     /* explicit resets: the books' own stylesheets or a Jekyll theme must not
        be able to pad, offset or recolour our bars */
+    /* light text on a dark bar looks heavier on a Mac unless smoothing is
+       set the way Squarespace sets it */
+    "#thn-site { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }",
     "#thn-site, #thn-crumbs { margin: 0; padding: 0; border: 0; box-sizing: border-box;",
     "  width: 100%; max-width: none; float: none; }",
     "#thn-menu, #thn-menu-r, #thn-crumbs-inner, #thn-breadcrumb { margin: 0; padding: 0; border: 0; }",
