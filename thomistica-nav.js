@@ -215,6 +215,10 @@
         ],
         numerals: "roman"
      },
+	 
+	"Rickaby-Schol/scholas1.htm": {
+		offset: -1
+	},
 
     "Azarias/aatcc.htm": {
 	numerals: "roman",
