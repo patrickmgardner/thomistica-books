@@ -49,8 +49,9 @@
     ],
 
     // Look of the top bar, measured from thomistica.net.
-    // Fonts are loaded from Google Fonts; set fontsUrl to "" to skip that.
-    fontsUrl: "https://fonts.googleapis.com/css2?family=Marcellus&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap",
+    // The fonts (PT Serif, Marcellus) are served from this site: upload the
+    // "fonts" folder next to thomistica-nav.js. Set fontsPath to "" to skip.
+    fontsPath: "/fonts/",
     look: {
       barColor:   "#495A58",
       barText:    "#ffffff",
@@ -684,7 +685,7 @@
       // On the title page "<<" only wraps around to the last page: drop it.
       if (ctx.onTitlePage) prev = null;
 
-      var pager = el("nav", { className: "thn-pager" });
+      var pager = el("div", { className: "thn-pager", role: "navigation" });
       pager.appendChild(prev
         ? el("a", { className: "thn-prev", href: prev }, ["\u2039\u00a0Previous"])
         : el("span", { className: "thn-spacer" }));
@@ -731,7 +732,7 @@
 
   var CSS = [
     "#thn-site *, #thn-crumbs *, #thn-footer *, .thn-pager *, #thn-page { box-sizing: border-box; }",
-    "html { scroll-padding-top: 56px; }",
+    "html { scroll-padding-top: 56px; overflow-y: scroll; scrollbar-gutter: stable; }",
 
     /* page: full-width bars around a centred text column */
     "body {",
@@ -747,7 +748,12 @@
     "  font-family: " + L.menuFont + "; }",
     /* The bar always spans the full window. The wordmark is centred on the
        window itself (not between the menus), so the menus can never push it. */
-    "#thn-site { width: 100%; max-width: none; }",
+    /* explicit resets: the books' own stylesheets or a Jekyll theme must not
+       be able to pad, offset or recolour our bars */
+    "#thn-site, #thn-crumbs { margin: 0; padding: 0; border: 0; box-sizing: border-box;",
+    "  width: 100%; max-width: none; float: none; }",
+    "#thn-menu, #thn-menu-r, #thn-crumbs-inner, #thn-breadcrumb { margin: 0; padding: 0; border: 0; }",
+    "#thn-site-inner { margin: 0; border: 0; }",
     "#thn-site-inner {",
     "  position: relative; width: 100%; max-width: none;",
     "  min-height: " + L.barHeight + "; padding: 0 " + L.sidePad + ";",
@@ -855,16 +861,47 @@
     "}"
   ].join("\n");
 
+  var LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC," +
+    "U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+  var LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF," +
+    "U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB," +
+    "U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
+
+  function fontFaces(base) {
+    var faces = [];
+    function add(family, file, weight, style, range) {
+      faces.push("@font-face { font-family: '" + family + "'; font-style: " + style +
+        "; font-weight: " + weight + "; font-display: block; src: url(" + base + file +
+        ".woff2) format('woff2'); unicode-range: " + range + "; }");
+    }
+    [["400", "normal"], ["400", "italic"], ["700", "normal"], ["700", "italic"]]
+      .forEach(function (w) {
+        add("PT Serif", "pt-serif-latin-" + w[0] + "-" + w[1], w[0], w[1], LATIN);
+        add("PT Serif", "pt-serif-latin-ext-" + w[0] + "-" + w[1], w[0], w[1], LATIN_EXT);
+      });
+    add("Marcellus", "marcellus-latin-400-normal", "400", "normal", LATIN);
+    add("Marcellus", "marcellus-latin-ext-400-normal", "400", "normal", LATIN_EXT);
+    return faces.join("\n") + "\n";
+  }
+
+  var stylesDone = false;
   function injectStyles() {
-    if (SETTINGS.fontsUrl) {
-      var fonts = document.createElement("link");
-      fonts.rel = "stylesheet";
-      fonts.href = SETTINGS.fontsUrl;
-      document.head.appendChild(fonts);
+    if (stylesDone) return;
+    stylesDone = true;
+    var css = CSS;
+    if (SETTINGS.fontsPath) {
+      css = fontFaces(SETTINGS.fontsPath) + css;
+      // start fetching the two fonts used above the fold right away
+      ["pt-serif-latin-400-normal", "marcellus-latin-400-normal"].forEach(function (f) {
+        var l = document.createElement("link");
+        l.rel = "preload"; l.as = "font"; l.type = "font/woff2";
+        l.crossOrigin = "anonymous"; l.href = SETTINGS.fontsPath + f + ".woff2";
+        document.head.appendChild(l);
+      });
     }
     var style = document.createElement("style");
     style.id = "thn-styles";
-    style.textContent = CSS;
+    style.textContent = css;
     document.head.appendChild(style);
   }
 
@@ -877,11 +914,11 @@
 
   // Row 1: the site bar, copied from the main site
   function buildSite() {
-    var site = el("header", { id: "thn-site" });
+    var site = el("div", { id: "thn-site", role: "banner" });
     var inner = el("div", { id: "thn-site-inner" });
 
-    var left = el("nav", { id: "thn-menu", "aria-label": "Thomistica" });
-    var right = el("nav", { id: "thn-menu-r", "aria-label": "Thomistica, more" });
+    var left = el("div", { id: "thn-menu", role: "navigation", "aria-label": "Thomistica" });
+    var right = el("div", { id: "thn-menu-r", role: "navigation", "aria-label": "Thomistica, more" });
     (SETTINGS.siteMenu || []).forEach(function (item) {
       var a = el("a", {
         className: "thn-item" + (item.right ? " thn-boxed" : ""), href: item.href
@@ -994,11 +1031,15 @@
     while (document.body.firstChild) page.appendChild(document.body.firstChild);
     document.body.appendChild(page);
 
-    injectStyles();
+    injectStyles();   // (normally already done at load; harmless if repeated)
     document.body.insertBefore(buildCrumbs(ctx), document.body.firstChild);
     document.body.insertBefore(buildSite(), document.body.firstChild);
     document.body.appendChild(buildFooter());
   }
+
+  // Styles go in at once, before the page is rebuilt, so the text never
+  // shows in the wrong font while the header is being built.
+  injectStyles();
 
   if (document.readyState === "loading" ||
       document.readyState === "uninitialized") {
