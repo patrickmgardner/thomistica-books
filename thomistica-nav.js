@@ -53,7 +53,7 @@
     // "fonts" folder next to thomistica-nav.js. Set fontsPath to "" to skip.
     fontsPath: "/fonts/",
     look: {
-      barColor:   "#495A58",
+      barColor:   "#E5E3DC",
       barText:    "#ffffff",
       barHeight:  "107px",     // matched at a ~1265px-wide window (Squarespace scales it)
       sidePad:    "40px",
@@ -65,8 +65,8 @@
       menuSize:   "16px",
       menuGap:    "20px",
       textColor:  "#303636",     // the main site's body text color
-      pageColor:  "#E5E3DC",     // background of the reading page (main site's)
-      softColor:  "#d8d5cb",     // breadcrumb bar and footer
+      pageColor:  "#f4f4f4",     // background of the reading page (main site's)
+      softColor:  "#E5E3DC",     // breadcrumb bar and footer
       ruleColor:  "#c5c2b6"      // thin lines
     },
 
