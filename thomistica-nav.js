@@ -152,7 +152,7 @@
 		     {from: 3, label: "Second Part, Section II", only: true},
 		     {from: 7, label: "Third Part", only: true}
 		   ]
-	}
+	},
 
     "Rickaby-SCG/gc.htm": {
       units: ["Book", "Chapter"],
