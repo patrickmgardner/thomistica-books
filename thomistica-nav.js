@@ -146,6 +146,14 @@
     // the top (such as the book-level contents pages) find their settings
     // through the folder, which only works with a full path.
 
+    "Pegues/catsum.htm": {
+	divisions: [ {from: 1, label: "First Part", only: true},
+		     {from: 2, label: "Second Part, Section I", only: true},
+		     {from: 3, label: "Second Part, Section II", only: true},
+		     {from: 7, label: "Third Part", only: true}
+		   ]
+	}
+
     "Rickaby-SCG/gc.htm": {
       units: ["Book", "Chapter"],
       // "Book 1" links to gc_bk1.htm, "Book 2" to gc_bk2.htm, and so on
@@ -1034,10 +1042,10 @@
     var line = el("p", {});
     line.innerHTML =
       "Part of\u00a0" +
-      "<a href='" + SETTINGS.siteUrl + "'>Thomistica.net</a>" +
+      "<a href='" + SETTINGS.siteUrl + "'>THOMISTICA</a>" +
       "<span class='thn-footer-sep'>&middot;</span>" +
-      "Under the direction of the " +
-      "<a href='https://www.sacradoctrinaproject.org/'>Sacra Doctrina Project</a>";
+      "Under the direction of " +
+      "<a href='https://www.sacradoctrinaproject.org/'>The Sacra Doctrina Project</a>";
     footer.appendChild(line);
     return footer;
   }
