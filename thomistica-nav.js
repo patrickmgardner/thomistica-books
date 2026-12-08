@@ -65,7 +65,7 @@
       menuSize:   "16px",
       menuGap:    "20px",
       textColor:  "#303636",     // the main site's body text color
-      pageColor:  "#EAE6E1",     // background of the reading page (main site's)
+      pageColor:  "#f4f4f4",     // background of the reading page (main site's)
       softColor:  "#E5E3DC",     // breadcrumb bar and footer
       ruleColor:  "#c5c2b6"      // thin lines
     },
