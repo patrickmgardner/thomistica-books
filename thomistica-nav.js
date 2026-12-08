@@ -55,17 +55,19 @@
     look: {
       barColor:   "#495A58",
       barText:    "#ffffff",
-      barHeight:  "124px",     // the main site's bar measures 124px
+      barHeight:  "107px",     // matched at a ~1265px-wide window (Squarespace scales it)
       sidePad:    "40px",
       wordmarkFont: "'Marcellus', Georgia, 'Times New Roman', serif",
-      wordmarkSize: "38px",
+      wordmarkSize: "41.5px",
       wordmarkSpacing: "-0.02em",
       wordmarkTransform: "uppercase",
       menuFont:   "'PT Serif', Georgia, 'Times New Roman', serif",
       menuSize:   "16px",
       menuGap:    "20px",
       textColor:  "#303636",     // the main site's body text color
-      pageColor:  "#faf8f3"      // background of the reading page
+      pageColor:  "#E5E3DC",     // background of the reading page (main site's)
+      softColor:  "#d8d5cb",     // breadcrumb bar and footer
+      ruleColor:  "#c5c2b6"      // thin lines
     },
 
     libraryName: "Leonine Revival Books",
@@ -759,8 +761,11 @@
     "  width: auto !important; min-width: 0 !important; max-width: none !important;",
     "  font-family: " + SERIF + "; line-height: 1.7; color: " + L.textColor + ";",
     "  background: " + L.pageColor + ";",
+    "  display: flex; flex-direction: column; min-height: 100vh;",
     "}",
-    "#thn-page { max-width: 828px; margin: 0 auto; padding: 28px 24px 48px; }",
+    "#thn-page { width: 100%; max-width: 828px; margin: 0 auto; padding: 28px 24px 48px;",
+    "  flex: 1 0 auto; }",
+    "#thn-site, #thn-crumbs { flex: 0 0 auto; }",
 
     /* ---- row 1: site bar (scrolls away), same layout as thomistica.net ---- */
     "#thn-site { background: " + L.barColor + "; color: " + L.barText + ";",
@@ -821,7 +826,7 @@
     /* ---- row 2: breadcrumb bar (stays at the top while scrolling) ---- */
     "#thn-crumbs {",
     "  position: sticky; top: 0; z-index: 9999;",
-    "  background: #f0ece0; border-bottom: 1px solid #d9d4c4;",
+    "  background: " + L.softColor + "; border-bottom: 1px solid " + L.ruleColor + ";",
     "  font-family: " + SERIF + ";",
     "}",
     "#thn-crumbs-inner {",
@@ -835,7 +840,7 @@
     "}",
     "#thn-breadcrumb a { color: " + TEAL + "; text-decoration: none; }",
     "#thn-breadcrumb a:hover { text-decoration: underline; }",
-    "#thn-breadcrumb .thn-chev { color: #9a9a8c; flex-shrink: 0; }",
+    "#thn-breadcrumb .thn-chev { color: #85857a; flex-shrink: 0; }",
     "#thn-breadcrumb .thn-fixed { flex-shrink: 0; }",
     "#thn-breadcrumb .thn-book { min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
     "#thn-breadcrumb .thn-current { color: #222; font-weight: bold; }",
@@ -848,7 +853,7 @@
     ".thn-pager {",
     "  display: flex; justify-content: space-between; align-items: center;",
     "  gap: 12px; margin: 2em 0 1em; padding-top: 1em;",
-    "  border-top: 1px solid #d9d4c4;",
+    "  border-top: 1px solid " + L.ruleColor + ";",
     "  font-family: " + SERIF + "; font-size: 16px; line-height: 1.2;",
     "}",
     ".thn-pager a {",
@@ -860,12 +865,14 @@
     ".thn-pager .thn-spacer { min-width: 1px; }",
 
     /* ---- footer ---- */
+    /* same explicit resets as the bars, so page styles cannot narrow it */
     "#thn-footer {",
-    "  padding: 20px 24px;",
-    "  border-top: 1px solid #d9d4c4;",
-    "  font-family: " + SERIF + "; font-size: 13.5px; color: #777;",
-    "  text-align: center; background: #f0ece0;",
+    "  margin: 0; width: 100%; max-width: none; float: none; flex: 0 0 auto; box-sizing: border-box;",
+    "  padding: 20px 24px; border: 0; border-top: 1px solid " + L.ruleColor + ";",
+    "  font-family: " + SERIF + "; font-size: 13.5px; color: #666;",
+    "  text-align: center; background: " + L.softColor + ";",
     "}",
+    "#thn-footer p { margin: 0; padding: 0; }",
     "#thn-footer a { color: " + TEAL + "; text-decoration: none; }",
     "#thn-footer a:hover { text-decoration: underline; }",
     "#thn-footer .thn-footer-sep { margin: 0 10px; color: #bbb; }",
@@ -1028,8 +1035,6 @@
     line.innerHTML =
       "Part of\u00a0" +
       "<a href='" + SETTINGS.siteUrl + "'>Thomistica.net</a>" +
-      "<span class='thn-footer-sep'>&middot;</span>" +
-      "<a href='" + SETTINGS.libraryUrl + "'>" + SETTINGS.libraryName + "</a>" +
       "<span class='thn-footer-sep'>&middot;</span>" +
       "Under the direction of the " +
       "<a href='https://www.sacradoctrinaproject.org/'>Sacra Doctrina Project</a>";
