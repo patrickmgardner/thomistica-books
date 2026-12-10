@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search the Books</title>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+</head>
+<body data-pagefind-ignore>
+<p>Search the full text of every book in the collection. To look within one work,
+use the <b>Work</b> list that appears beside the results.</p>
+<div id="search"></div>
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  new PagefindUI({
+    element: "#search",
+    showImages: false,
+    showSubResults: false,
+    resetStyles: false,
+    pageSize: 10,
+    openFilters: [],
+    autofocus: true,
+    translations: { placeholder: "Search the books" }
+  });
+});
+</script>
+<script src="/thomistica-nav.js"></script>
+</body>
+</html>

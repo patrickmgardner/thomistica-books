@@ -45,6 +45,9 @@
       { text: "Contributions", href: "https://thomistica.net/contributions" },
       { text: "News",          href: "https://thomistica.net/news" },
       { text: "Resources",     href: "https://thomistica.net/resources" },
+      // Search of the BOOKS (the main site's own search does not cover them).
+      // Remove this line to hide the icon.
+      { text: "Search the books", href: "/search.htm", right: true, icon: "search" },
       { text: "Contact",       href: "https://thomistica.net/contact-us", right: true }
     ],
 
@@ -55,15 +58,18 @@
     look: {
       barColor:   "#495A58",
       barText:    "#ffffff",
-      barHeight:  "107px",     // matched at a ~1265px-wide window (Squarespace scales it)
-      sidePad:    "40px",
+      // Squarespace scales its bar with the window, so these follow the window
+      // width too: 107px bar / 41.5px wordmark at a 1265px window, 124px / 44px
+      // at 1600px.
+      barHeight:  "clamp(76px, calc(44px + 5vw), 140px)",
+      sidePad:    "4vw",
       wordmarkFont: "'Marcellus', Georgia, 'Times New Roman', serif",
-      wordmarkSize: "41.5px",
+      wordmarkSize: "clamp(34px, calc(31px + 0.82vw), 52px)",
       wordmarkSpacing: "-0.02em",
       wordmarkTransform: "uppercase",
       menuFont:   "'PT Serif', Georgia, 'Times New Roman', serif",
-      menuSize:   "16px",
-      menuGap:    "20px",
+      menuSize:   "17px",
+      menuGap:    "25px",
       textColor:  "#303636",     // the main site's body text color
       pageColor:  "#f4f4f4",     // background of the reading page (main site's)
       softColor:  "#E5E3DC",     // breadcrumb bar and footer
@@ -808,8 +814,12 @@
     "  line-height: 1.4; padding: 2px 0; border-bottom: 1px solid transparent;",
     "}",
     "#thn-site a.thn-item:hover { border-bottom-color: " + L.barText + "; }",
-    "#thn-site a.thn-boxed { border: 1px solid " + L.barText + "; padding: 14px 22px;",
-    "  margin-left: 12px; }",
+    "#thn-site a.thn-boxed { border: 1px solid " + L.barText + "; padding: 16px 22px; }",
+    "#thn-site a.thn-icon { display: inline-flex; align-items: center; padding: 6px; border: 0; }",
+    "#thn-site a.thn-icon svg { width: 22px; height: 22px; display: block; }",
+    "#thn-site a.thn-icon:hover { border-bottom-color: transparent; opacity: 0.8; }",
+    "#thn-site .thn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden;",
+    "  clip: rect(0 0 0 0); white-space: nowrap; }",
     "#thn-site a.thn-boxed:hover { background: rgba(255,255,255,0.12); }",
     "#thn-menu-btn {",
     "  display: none;",
@@ -828,7 +838,10 @@
     "  #thn-menu-r { padding-bottom: 10px; }",
     "  #thn-site.thn-open #thn-menu, #thn-site.thn-open #thn-menu-r { display: flex; }",
     "  #thn-site a.thn-item { padding: 10px 0; font-size: 17px; }",
-    "  #thn-site a.thn-boxed { border: 0; padding: 10px 0; margin-left: 0; }",
+    "  #thn-site a.thn-boxed { border: 0; padding: 10px 0; }",
+    "  #thn-site a.thn-icon { padding: 10px 0; }",
+    "  #thn-site a.thn-icon .thn-sr { position: static; width: auto; height: auto; clip: auto;",
+    "    margin-left: 10px; font-size: 17px; }",
     "}",
 
     /* ---- row 2: breadcrumb bar (stays at the top while scrolling) ---- */
@@ -871,6 +884,33 @@
     "}",
     ".thn-pager a:hover { background: " + TEAL + "; color: #fff; }",
     ".thn-pager .thn-spacer { min-width: 1px; }",
+
+    /* ---- search page (Pagefind) in the site's colours ---- */
+    ":root { --pagefind-ui-scale: 1; --pagefind-ui-primary: " + TEAL + ";",
+    "  --pagefind-ui-text: " + L.textColor + "; --pagefind-ui-background: " + L.pageColor + ";",
+    "  --pagefind-ui-border: " + L.ruleColor + "; --pagefind-ui-tag: " + L.softColor + ";",
+    "  --pagefind-ui-border-width: 1px; --pagefind-ui-border-radius: 3px;",
+    "  --pagefind-ui-image-border-radius: 3px; --pagefind-ui-image-box-ratio: 3 / 2;",
+    "  --pagefind-ui-font: " + SERIF + "; }",
+    "#thn-page .pagefind-ui__result-link { color: " + TEAL + "; }",
+    "#thn-page .pagefind-ui__search-input, #thn-page .pagefind-ui__search-clear,",
+    "#thn-page .pagefind-ui__button, #thn-page .pagefind-ui__filter-name,",
+    "#thn-page .pagefind-ui__filter-label { font-family: " + SERIF + "; font-weight: 400; }",
+    "#thn-page .pagefind-ui__search-input { border: 1px solid " + L.ruleColor + "; border-radius: 3px;",
+    "  background: #fff; height: 56px; font-size: 18px; }",
+    "#thn-page .pagefind-ui__search-input:focus { outline: 0; border-color: " + TEAL + ";",
+    "  box-shadow: 0 0 0 1px " + TEAL + "; }",
+    "#thn-page .pagefind-ui__search-clear { background: transparent; color: " + TEAL + "; border: 0;",
+    "  font-size: 15px; }",
+    "#thn-page .pagefind-ui__result-title { font-weight: 400; }",
+    "#thn-page .pagefind-ui__result-tags { display: none; }",
+    "#thn-page .pagefind-ui__message { font-weight: 400; color: #555; }",
+    "#thn-page .pagefind-ui__filter-panel { margin-bottom: 1em; }",
+    "#thn-page .pagefind-ui__filter-group { max-height: 20em; overflow-y: auto; }",
+    "#thn-page .pagefind-ui__button { border: 1px solid " + TEAL + "; color: " + TEAL + ";",
+    "  background: transparent; border-radius: 3px; }",
+    "#thn-page .pagefind-ui__button:hover { background: " + TEAL + "; color: #fff; }",
+    "#thn-page .pagefind-ui__result-excerpt mark { background: #f3e7a6; color: inherit; }",
 
     /* ---- footer ---- */
     /* same explicit resets as the bars, so page styles cannot narrow it */
@@ -957,9 +997,19 @@
     var left = el("div", { id: "thn-menu", role: "navigation", "aria-label": "Thomistica" });
     var right = el("div", { id: "thn-menu-r", role: "navigation", "aria-label": "Thomistica, more" });
     (SETTINGS.siteMenu || []).forEach(function (item) {
-      var a = el("a", {
-        className: "thn-item" + (item.right ? " thn-boxed" : ""), href: item.href
-      }, [item.text]);
+      var a;
+      if (item.icon === "search") {
+        a = el("a", { className: "thn-item thn-icon", href: item.href,
+                      title: item.text, "aria-label": item.text });
+        a.innerHTML = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' " +
+          "stroke-width='2' stroke-linecap='round' aria-hidden='true'>" +
+          "<circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.5 15.5 21 21'/></svg>" +
+          "<span class='thn-sr'>" + item.text + "</span>";
+      } else {
+        a = el("a", {
+          className: "thn-item" + (item.right ? " thn-boxed" : ""), href: item.href
+        }, [item.text]);
+      }
       (item.right ? right : left).appendChild(a);
     });
 
