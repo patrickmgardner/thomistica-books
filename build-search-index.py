@@ -45,7 +45,10 @@ TAG = re.compile(r"<[^>]+>")
 TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
 HEAD = re.compile(r"<h[1-3][^>]*>(.*?)</h[1-3]>", re.S | re.I)
 BODY = re.compile(r"<body[^>]*>(.*)", re.S | re.I)
-TOPLINK = re.compile(r"<a\s[^>]*href[^>]*>(.*?)</a>\s*(?:</\w+>\s*)*(<hr|<br)", re.S | re.I)
+# a link (never spanning past its own </a>) followed by <hr> or <br>
+TOPLINK = re.compile(r"<a\s[^>]*href[^>]*>((?:(?!</a>).)*?)</a>\s*(?:</\w+>\s*)*(?:<hr|<br)", re.S | re.I)
+MAXWORK = 100       # a longer "work name" is really a contents list or a sentence
+MINPAGES = 3        # a work name used by fewer pages than this is suspect
 NAVJUNK = re.compile(r"<<|>>|={3,}")
 SPACE = re.compile(r"\s+")
 
@@ -63,7 +66,7 @@ def decode(raw):
 
 
 def describe(text, rel):
-    """Return (result title, work name, plain text) for one page."""
+    """Return a dict of facts about one page (work name is settled later)."""
     text = COMMENT.sub("", text)
     t = TITLE.search(text)
     title = clean(t.group(1)) if t else ""
@@ -79,6 +82,8 @@ def describe(text, rel):
     m = TOPLINK.search(body[:1500])
     if m:
         work = clean(m.group(1)).split(" / ")[0].strip()
+        if len(work) > MAXWORK:
+            work = ""
     if not work:
         work = re.sub(r"\s+(?:(?:chapter|lecture|part|book|article|section|question|"
                       r"appendix|letter|sermon|essay|discourse|treatise|dialogue)\s+)?"
@@ -87,50 +92,89 @@ def describe(text, rel):
     work = work or title or rel
 
     h = HEAD.search(body)
-    heading = clean(h.group(1))[:90] if h else ""
-    num = re.search(r"((?:[IVXLCDM]+|\d[\d.]*[a-z]?))$", title)
-    if heading and heading.lower() != work.lower():
-        result = "%s \u2014 %s" % (heading, work)
-    elif num and title.lower() != work.lower():
-        result = "%s %s" % (work, num.group(1))     # no heading: "Of God ... 1.13"
-    else:
-        result = work
+    return {"rel": rel, "title": title, "work": work,
+            "heading": clean(h.group(1))[:90] if h else "",
+            "plain": NAVJUNK.sub(" ", clean(body))}
 
-    plain = NAVJUNK.sub(" ", clean(body))
-    return result, work, plain
+
+def result_title(r, work):
+    num = re.search(r"((?:[IVXLCDM]+|\d[\d.]*[a-z]?))$", r["title"])
+    if r["heading"] and r["heading"].lower() != work.lower():
+        return "%s \u2014 %s" % (r["heading"], work)
+    if num and r["title"].lower() != work.lower():
+        return "%s %s" % (work, num.group(1))     # no heading: "Of God ... 1.13"
+    return work
+
+
+def settle_works(records):
+    """Within each folder, fold rarely-seen work names into the folder's main one."""
+    by_dir = {}
+    for r in records:
+        by_dir.setdefault(os.path.dirname(r["rel"]), {}).setdefault(r["work"], 0)
+        by_dir[os.path.dirname(r["rel"])][r["work"]] += 1
+    for r in records:
+        counts = by_dir[os.path.dirname(r["rel"])]
+        w = r["work"]
+        if counts[w] < MINPAGES:
+            main = max(counts, key=counts.get)
+            if counts[main] >= MINPAGES:
+                w = main
+        r["final"] = w
 
 
 async def build(root, out):
     started = time.time()
     outdir = os.path.join(root, out)
-    n = skipped = bad = 0
+    skipped = bad = 0
+    records = []
+    for dp, dns, fns in os.walk(root):
+        dns[:] = sorted(d for d in dns if not d.startswith(".") and d not in SKIP_DIRS)
+        for fn in sorted(fns):
+            if not fn.lower().endswith((".htm", ".html")) or fn.lower() in SKIP_FILES:
+                continue
+            path = os.path.join(dp, fn)
+            rel = os.path.relpath(path, root).replace(os.sep, "/")
+            with open(path, "rb") as f:
+                text, fallback = decode(f.read())
+            bad += fallback
+            r = describe(text, rel)
+            if len(r["plain"]) < 20:
+                skipped += 1
+                continue
+            records.append(r)
+    settle_works(records)
+
     async with PagefindIndex() as index:
-        for dp, dns, fns in os.walk(root):
-            dns[:] = sorted(d for d in dns if not d.startswith(".") and d not in SKIP_DIRS)
-            for fn in sorted(fns):
-                if not fn.lower().endswith((".htm", ".html")) or fn.lower() in SKIP_FILES:
-                    continue
-                path = os.path.join(dp, fn)
-                rel = os.path.relpath(path, root).replace(os.sep, "/")
-                with open(path, "rb") as f:
-                    text, fallback = decode(f.read())
-                bad += fallback
-                title, work, plain = describe(text, rel)
-                if len(plain) < 20:
-                    skipped += 1
-                    continue
-                await index.add_custom_record(
-                    url="/" + rel, content=plain, language="en",
-                    meta={"title": title, "work": work},
-                    filters={"work": [work]})
-                n += 1
+        for r in records:
+            w = r["final"]
+            await index.add_custom_record(
+                url="/" + r["rel"], content=r["plain"], language="en",
+                meta={"title": result_title(r, w), "work": w},
+                filters={"work": [w]})
         if os.path.isdir(outdir):
             shutil.rmtree(outdir)
         await index.write_files(output_path=outdir)
     size = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(outdir) for f in fs)
-    print("Indexed %d pages (%d nearly empty pages skipped) in %.1fs" % (n, skipped, time.time() - started))
+    print("Indexed %d pages (%d nearly empty pages skipped) in %.1fs" % (len(records), skipped, time.time() - started))
     if bad:
         print("Note: %d page(s) were not valid UTF-8 and were read as Windows-1252." % bad)
+
+    # report: every work name with its page count; flag the doubtful ones
+    tally = {}
+    for r in records:
+        tally.setdefault(r["final"], []).append(r["rel"])
+    print("\n%d works found (pages, name, first file):" % len(tally))
+    odd = 0
+    for w in sorted(tally, key=str.lower):
+        flag = ""
+        if len(w) > 80:
+            flag = "  <-- LONG NAME"
+        elif len(tally[w]) < MINPAGES:
+            flag = "  <-- FEW PAGES"
+        odd += bool(flag)
+        print("  %4d  %s  [%s]%s" % (len(tally[w]), w, tally[w][0], flag))
+    print("\n%d name(s) flagged. For a flagged name, open the file shown and look at the"
+          "\nfirst link at the top of the page (see notes in the chat)." % odd)
     print("Index written to %s (%.1f MB). Commit and push that folder." % (outdir, size / 1e6))
 
 
