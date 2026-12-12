@@ -185,7 +185,7 @@
 
     "DeWulf/homp.htm": {
       unit: "Article",
-      heading: true,
+      headingNumber: true,
       divisions: [
         { from: 474, label: "Index", letters: true }
       ]
