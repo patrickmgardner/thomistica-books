@@ -104,11 +104,17 @@ def describe(text, rel):
 
 
 def result_title(r, work):
+    """Work and page number first, so a bare heading such as "Conclusion" can
+    never be mistaken for the conclusion of the whole work."""
     num = re.search(r"((?:[IVXLCDM]+|\d[\d.]*[a-z]?))$", r["title"])
-    if r["heading"] and r["heading"].lower() != work.lower():
-        return "%s \u2014 %s" % (r["heading"], work)
+    head = r["heading"]
+    if head and head.lower() == work.lower():
+        head = ""
     if num and r["title"].lower() != work.lower():
-        return "%s %s" % (work, num.group(1))     # no heading: "Of God ... 1.13"
+        base = "%s %s" % (work, num.group(1))        # "Of God ... 1.13"
+        return "%s: %s" % (base, head) if head else base
+    if head:
+        return "%s \u2014 %s" % (head, work)           # unnumbered page
     return work
 
 

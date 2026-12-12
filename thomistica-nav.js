@@ -121,6 +121,9 @@
    *                                          Form.</b>". Pages with neither keep
    *                                          the numbered crumb. Parts/Sections
    *                                          from `divisions` still come first.
+   *    headingNumber true                    Like heading, but keeps the number:
+   *                                          "Article 73: Conclusion". Safer
+   *                                          when headings are generic.
    *    title     "Short Title"               Override the book title shown
    *                                          in the breadcrumb.
    *    divisions [ {from: N, label: "..."} ] Named groups of files, by the
@@ -674,9 +677,11 @@
     }
 
     // cfg.heading: the page's own title replaces the numbered crumb
-    if (cfg.heading && unitCrumb && !onTitlePage) {
+    if ((cfg.heading || cfg.headingNumber) && unitCrumb && !onTitlePage) {
       var own = pageHeading(book);
-      if (own) unitCrumb.text = own;
+      if (own) {
+        unitCrumb.text = cfg.headingNumber ? unitCrumb.text + ": " + own : own;
+      }
     }
 
     // One-off labels for single files (cfg.pages)
