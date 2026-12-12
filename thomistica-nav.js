@@ -114,6 +114,13 @@
    *                                          Parent > Book > Chapter.
    *    pages     { "file.htm": "Label" }     One-off crumb for a single file
    *                                          (replaces the computed crumbs).
+   *    heading   true                        Use each page's own title for the
+   *                                          last crumb instead of "Chapter 15":
+   *                                          the first <h1>-<h3>, or else a bold
+   *                                          lead-in such as "<b>42. Matter and
+   *                                          Form.</b>". Pages with neither keep
+   *                                          the numbered crumb. Parts/Sections
+   *                                          from `divisions` still come first.
    *    title     "Short Title"               Override the book title shown
    *                                          in the breadcrumb.
    *    divisions [ {from: N, label: "..."} ] Named groups of files, by the
@@ -170,8 +177,12 @@
       nav: false
     },
 
+    // heading: true -> the last crumb is the page's own title (see Options)
+    "Stoeckl/hhp.htm": { heading: true },
+
     "DeWulf/homp.htm": {
       unit: "Article",
+      heading: true,
       divisions: [
         { from: 474, label: "Index", letters: true }
       ]
@@ -492,6 +503,30 @@
 
   /* ---------- 3. put it all together ---------- */
 
+  /* The page's own title for its unit: the first <h1>-<h3>, else a bold
+   * lead-in at the start of the first paragraph ("<b>42. Matter and Form.</b>").
+   * Trailing full stop dropped; very long ones shortened. Returns "" if none. */
+  function pageHeading(bookTitle) {
+    var text = "";
+    var h = document.body.querySelector("h1, h2, h3");
+    if (h) text = norm(h.textContent);
+    if (!text || text.toLowerCase() === norm(bookTitle || "").toLowerCase()) {
+      text = "";
+      var ps = document.body.querySelectorAll("p");
+      for (var i = 0; i < Math.min(ps.length, 6) && !text; i++) {
+        var b = ps[i].firstElementChild;
+        if (!b || b.tagName !== "B") continue;
+        var bt = norm(b.textContent);
+        if (norm(ps[i].textContent).indexOf(bt) !== 0) continue;
+        var m = /^\d+[a-z]?\.\s+(.+)$/.exec(bt);
+        if (m) text = m[1];
+      }
+    }
+    text = text.replace(/[\s.:;,\u2014-]+$/, "");
+    if (text.length > 80) text = text.slice(0, 78).replace(/\s+\S*$/, "") + "\u2026";
+    return text;
+  }
+
   function analyse() {
     var info = parsePageTitle();
     var link = findTitleLink();   // (reassigned below for title pages)
@@ -559,6 +594,7 @@
 
     // Crumbs after the book title: [{ text: "Book 1", href: "..." | null }]
     var crumbs = [];
+    var unitCrumb = null;   // the numbered crumb that `heading` may replace
     var nums = info.nums;
     if (!nums && info.named && link) {
       crumbs.push({ text: info.named, href: null });
@@ -579,6 +615,7 @@
             text: (cfg.units[i] || "Section") + "\u00a0" + fmt(n, i),
             href: last ? null : levelHref(nums.slice(0, i + 1).join("."))
           });
+          if (last) unitCrumb = crumbs[crumbs.length - 1];
         });
       } else if (nums.length > 1) {
         // Multi-level number but no settings for this work
@@ -625,6 +662,7 @@
             : num + (cfg.offset || 0);
           if (unit && n1 >= 1) {
             crumbs.push({ text: unit + "\u00a0" + fmt(n1, 0), href: null });
+            unitCrumb = crumbs[crumbs.length - 1];
           }
         }
       }
@@ -633,6 +671,12 @@
     // A trailing letter ("100a") stays on the number, except for file 0.
     if (info.sfx && crumbs.length && nums && nums[nums.length - 1] !== 0) {
       crumbs[crumbs.length - 1].text += info.sfx;
+    }
+
+    // cfg.heading: the page's own title replaces the numbered crumb
+    if (cfg.heading && unitCrumb && !onTitlePage) {
+      var own = pageHeading(book);
+      if (own) unitCrumb.text = own;
     }
 
     // One-off labels for single files (cfg.pages)

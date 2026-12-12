@@ -49,6 +49,7 @@ BODY = re.compile(r"<body[^>]*>(.*)", re.S | re.I)
 TOPLINK = re.compile(r"<a\s[^>]*href[^>]*>((?:(?!</a>).)*?)</a>\s*(?:</\w+>\s*)*(?:<hr|<br)", re.S | re.I)
 MAXWORK = 100       # a longer "work name" is really a contents list or a sentence
 MINPAGES = 3        # a work name used by fewer pages than this is suspect
+LEADB = re.compile(r"<p[^>]*>\s*<b>\s*\d+[a-z]?\.\s+(.*?)</b>", re.S | re.I)
 NAVJUNK = re.compile(r"<<|>>|={3,}")
 SPACE = re.compile(r"\s+")
 
@@ -92,8 +93,13 @@ def describe(text, rel):
     work = work or title or rel
 
     h = HEAD.search(body)
+    heading = clean(h.group(1))[:90].rstrip(" .:;,") if h else ""
+    if not heading:                      # "<p><b>42. Matter and Form.</b> -- ..."
+        lb = LEADB.search(body[:3000])
+        if lb:
+            heading = clean(lb.group(1)).rstrip(" .:;,")[:90]
     return {"rel": rel, "title": title, "work": work,
-            "heading": clean(h.group(1))[:90] if h else "",
+            "heading": heading,
             "plain": NAVJUNK.sub(" ", clean(body))}
 
 
@@ -130,7 +136,8 @@ async def build(root, out):
     for dp, dns, fns in os.walk(root):
         dns[:] = sorted(d for d in dns if not d.startswith(".") and d not in SKIP_DIRS)
         for fn in sorted(fns):
-            if not fn.lower().endswith((".htm", ".html")) or fn.lower() in SKIP_FILES:
+            if fn.startswith(".") or not fn.lower().endswith((".htm", ".html")) \
+                    or fn.lower() in SKIP_FILES:
                 continue
             path = os.path.join(dp, fn)
             rel = os.path.relpath(path, root).replace(os.sep, "/")
